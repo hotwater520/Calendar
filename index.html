@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>时间日历</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Microsoft YaHei,Arial,sans-serif}
+:root{
+  --bg:#f8f9fa;
+  --card:#fff;
+  --text:#212529;
+  --sub:#6c757d;
+  --light:#adb5bd;
+  --btn:#e9ecef;
+  --btn-hover:#dee2e6;
+  --main:#4dabf7;
+  --main-hover:#339af0;
+  --border:#dee2e6;
+}
+[data-theme="dark"]{
+  --bg:#121212;
+  --card:#1e1e1e;
+  --text:#e1e1e1;
+  --sub:#9ca3af;
+  --light:#6b7280;
+  --btn:#333333;
+  --btn-hover:#444444;
+  --main:#4dabf7;
+  --main-hover:#339af0;
+  --border:#333;
+}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding:20px;transition:.2s}
+.wrap{max-width:900px;margin:0 auto}
+.header{text-align:center;margin:40px 0 20px;position:relative}
+.title{font-size:26px;font-weight:500;margin-bottom:8px}
+.slogan{font-size:14px;color:var(--sub);line-height:1.6}
+.theme-btn{
+  position:absolute;right:10px;top:10px;
+  background:var(--btn);border:none;
+  width:36px;height:36px;border-radius:50%;
+  cursor:pointer;color:var(--text);
+  display:flex;align-items:center;justify-content:center
+}
+.theme-btn:hover{background:var(--btn-hover)}
+
+.countdown{
+  background:var(--card);
+  border-radius:16px;
+  padding:20px;
+  text-align:center;
+  margin-bottom:24px;
+  box-shadow:0 1px 10px rgba(0,0,0,0.04);
+}
+.count-title{font-size:14px;color:var(--sub);margin-bottom:12px}
+.count-box{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.count-item{min-width:50px}
+.count-num{font-size:20px;font-weight:600;color:var(--main)}
+.count-unit{font-size:12px;color:var(--sub);margin-top:4px}
+.birth-input{
+  margin-top:12px;
+  display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap
+}
+.birth-input label{font-size:13px;color:var(--sub)}
+.birth-input input{
+  padding:6px 10px;border-radius:8px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);outline:none
+}
+.birth-input button{
+  padding:6px 12px;border-radius:8px;border:none;background:var(--main);color:#fff;cursor:pointer
+}
+
+.main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:768px){.main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 10px rgba(0,0,0,0.04);padding:24px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.cal-head h2{font-size:18px;font-weight:500}
+.btn{border:none;background:var(--btn);border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;color:var(--text)}
+.btn:hover{background:var(--btn-hover)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--light);margin-bottom:8px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
+.day{padding:10px 0;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text)}
+.day:hover{background:var(--btn)}
+.day.active{background:var(--main);color:#fff}
+.day.today{outline:1px solid var(--main)}
+.day.empty{pointer-events:none}
+.note-head{font-size:16px;font-weight:500;margin-bottom:8px}
+.note-date{font-size:13px;color:var(--sub);margin-bottom:12px}
+textarea{
+  width:100%;height:220px;border:1px solid var(--border);
+  border-radius:12px;padding:14px;resize:none;font-size:14px;line-height:1.6;
+  outline:none;background:var(--bg);color:var(--text)
+}
+textarea:focus{border-color:var(--main)}
+.save{width:100%;border:none;background:var(--main);color:#fff;border-radius:12px;padding:12px;margin-top:12px;font-size:14px;cursor:pointer}
+.save:hover{background:var(--main-hover)}
+.foot{text-align:center;margin-top:40px;font-size:13px;color:var(--light)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <button class="theme-btn" id="themeToggle">🌙</button>
+    <div class="title">时间日历</div>
+    <div class="slogan">人最重要的是时间<br>用好日历，记录过好每一天</div>
+  </div>
+
+  <div class="countdown">
+    <div class="count-title">人生已开启 · 倒计时 80 年</div>
+    <div class="count-box">
+      <div class="count-item"><div class="count-num" id="y">0</div><div class="count-unit">年</div></div>
+      <div class="count-item"><div class="count-num" id="mo">0</div><div class="count-unit">月</div></div>
+      <div class="count-item"><div class="count-num" id="d">0</div><div class="count-unit">日</div></div>
+      <div class="count-item"><div class="count-num" id="h">0</div><div class="count-unit">时</div></div>
+      <div class="count-item"><div class="count-num" id="mi">0</div><div class="count-unit">分</div></div>
+      <div class="count-item"><div class="count-num" id="s">0</div><div class="count-unit">秒</div></div>
+    </div>
+    <div class="birth-input">
+      <label>出生日期：</label>
+      <input type="date" id="birthInput">
+      <button id="saveBirth">保存</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="cal-head">
+        <button class="btn" id="prev">←</button>
+        <h2 id="month"></h2>
+        <button class="btn" id="next">→</button>
+      </div>
+      <div class="week">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div class="card">
+      <div class="note-head">今日记录</div>
+      <div class="note-date" id="showdate">请选择日期</div>
+      <textarea id="content" placeholder="记录工作、学习、生活"></textarea>
+      <button class="save" id="save">保存记录</button>
+    </div>
+  </div>
+
+  <div class="foot">人生的意义，都藏在日历里。</div>
+</div>
+
+<script>
+// 深色模式
+const themeToggle = document.getElementById('themeToggle')
+function toggleTheme(){
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+  if(isDark){
+    document.documentElement.removeAttribute('data-theme')
+    localStorage.setItem('theme','light')
+    themeToggle.textContent='🌙'
+  }else{
+    document.documentElement.setAttribute('data-theme','dark')
+    localStorage.setItem('theme','dark')
+    themeToggle.textContent='☀️'
+  }
+}
+const savedTheme = localStorage.getItem('theme')
+if(savedTheme === 'dark'){
+  document.documentElement.setAttribute('data-theme','dark')
+  themeToggle.textContent='☀️'
+}
+themeToggle.addEventListener('click',toggleTheme)
+
+// 生日 & 倒计时
+let birthDate = localStorage.getItem('birthDate')
+  ? new Date(localStorage.getItem('birthDate'))
+  : new Date()
+const birthInput = document.getElementById('birthInput')
+if(localStorage.getItem('birthDate')){
+  birthInput.value = localStorage.getItem('birthDate').split('T')[0]
+}
+document.getElementById('saveBirth').onclick = () => {
+  const v = birthInput.value
+  if(!v) return alert('请选择出生日期')
+  localStorage.setItem('birthDate',v)
+  birthDate = new Date(v)
+  alert('保存成功')
+}
+
+function updateCount(){
+  const end = new Date(birthDate)
+  end.setFullYear(end.getFullYear() + 80)
+  const now = new Date()
+  let diff = end - now
+  if(diff < 0) diff = 0
+  const totalSec = Math.floor(diff / 1000)
+  const s = totalSec % 60
+  const min = Math.floor(totalSec/60) % 60
+  const h = Math.floor(totalSec/3600) % 24
+  const d = Math.floor(totalSec/86400) % 30
+  const mo = Math.floor(totalSec/(86400*30)) % 12
+  const y = Math.floor(totalSec/(86400*365))
+  document.getElementById('y').innerText = y
+  document.getElementById('mo').innerText = mo
+  document.getElementById('d').innerText = d
+  document.getElementById('h').innerText = h
+  document.getElementById('mi').innerText = min
+  document.getElementById('s').innerText = s
+}
+updateCount()
+setInterval(updateCount,1000)
+
+// 日历 & 笔记
+let now = new Date()
+let sel = null
+let notes = JSON.parse(localStorage.getItem('notes')) || {}
+const $ = s => document.querySelector(s)
+const $$ = s => document.querySelectorAll(s)
+
+function render(){
+  const y = now.getFullYear()
+  const m = now.getMonth()
+  $('#month').textContent = `${y}年${m+1}月`
+  const first = new Date(y,m,1).getDay()
+  const last = new Date(y,m+1,0).getDate()
+  const days = $('#days')
+  days.innerHTML = ''
+  for(let i=0;i<first;i++){
+    const d = document.createElement('div')
+    d.className = 'day empty'
+    days.appendChild(d)
+  }
+  const today = new Date()
+  for(let i=1;i<=last;i++){
+    const d = document.createElement('div')
+    d.className = 'day'
+    d.textContent = i
+    const key = `${y}-${String(m+1).padStart(2,0)}-${String(i).padStart(2,0)}`
+    d.dataset.key = key
+    if(y==today.getFullYear() && m==today.getMonth() && i==today.getDate()) d.classList.add('today')
+    if(sel===key) d.classList.add('active')
+    days.appendChild(d)
+  }
+}
+
+$('#days').onclick = e => {
+  if(!e.target.classList.contains('day') || e.target.classList.contains('empty')) return
+  $$('.day').forEach(i=>i.classList.remove('active'))
+  e.target.classList.add('active')
+  sel = e.target.dataset.key
+  $('#showdate').textContent = sel
+  $('#content').value = notes[sel] || ''
+}
+
+$('#prev').onclick = () => { now.setMonth(now.getMonth()-1); render() }
+$('#next').onclick = () => { now.setMonth(now.getMonth()+1); render() }
+
+$('#save').onclick = () => {
+  if(!sel) return alert('请先选择日期')
+  notes[sel] = $('#content').value
+  localStorage.setItem('notes',JSON.stringify(notes))
+  alert('保存成功')
+}
+
+render()
+</script>
+</body>
+</html>
